@@ -1,0 +1,66 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  cargo-test:
+    name: cargo test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # rustup ships on every GitHub runner image; actions-rs/toolchain was
+      # archived in 2023 and an unmaintained action is a takeover vector.
+      - name: Install Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - name: Test the workspace
+        run: cargo test --locked --workspace
+
+  core-has-no-dependencies:
+    # The README's promise for genome-treadle: no dependencies of any kind, dev included.
+    name: genome-treadle has no dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - name: Check the core crate's dependency list is empty
+        run: |
+          set -euo pipefail
+          deps="$(cargo metadata --locked --format-version 1 --no-deps \
+            | jq -r '.packages[] | select(.name == "genome-treadle") | .dependencies[].name')"
+          if [ -n "$deps" ]; then
+            echo "::error::genome-treadle must have no dependencies, found: ${deps//$'\n'/, }"
+            exit 1
+          fi
+
+  pytest:
+    name: pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          enable-cache: true
+
+      - name: Install Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      # Builds the extension through maturin and installs the dev group from the lock. The oracle test
+      # skips here: it needs a real chain file, which CI does not fetch.
+      - name: Install the project and its dev group
+        run: uv sync --locked --group dev --python 3.11
+
+      - name: Run pytest
+        run: uv run --no-sync pytest tests

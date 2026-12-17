@@ -1,0 +1,44 @@
+default_language_version:
+  python: python3.12
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: debug-statements
+      - id: check-added-large-files
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.1
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      # mypy reads the extension's hand-written stub, so it needs no build; it runs in the uv env.
+      - id: mypy
+        name: mypy
+        entry: uv run --no-sync mypy treadle tests
+        language: system
+        files: \.pyi?$
+        pass_filenames: false
+      # Rust's mechanical layer, whole workspace; fires on any staged Rust or Cargo file.
+      - id: cargo-fmt
+        name: cargo fmt
+        entry: cargo fmt --all --check
+        language: system
+        files: \.rs$|Cargo\.(toml|lock)$
+        pass_filenames: false
+      - id: cargo-clippy
+        name: cargo clippy
+        entry: cargo clippy --locked --workspace --all-targets -- -D warnings
+        language: system
+        files: \.rs$|Cargo\.(toml|lock)$
+        pass_filenames: false

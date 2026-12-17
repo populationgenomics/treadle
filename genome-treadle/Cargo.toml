@@ -1,0 +1,18 @@
+[package]
+name = "genome-treadle"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "Liftover of genomic coordinates through UCSC chain files, with no dependencies."
+license = "MIT"
+repository = "https://github.com/populationgenomics/treadle"
+readme = "../README.md"
+keywords = ["liftover", "genomics", "chain", "assembly", "bioinformatics"]
+categories = ["science"]
+
+# Intentionally empty, and checked in CI. The crate parses a text format and binary
+# searches integer arrays; the standard library covers that. A dependency here would
+# be a build script we do not control running on every machine that compiles this.
+[dependencies]
+
+[dev-dependencies]
