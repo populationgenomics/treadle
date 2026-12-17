@@ -1,5 +1,7 @@
 [build-system]
-requires = ["maturin>=1.0,<2.0"]
+# 1.13.2 is the first that knows pyo3 0.29 links Windows with raw-dylib and needs no import library; it also
+# sets PYO3_BUILD_EXTENSION_MODULE, which keeps libpython out of the extension's link.
+requires = ["maturin>=1.13.2,<2.0"]
 build-backend = "maturin"
 
 [project]
@@ -47,13 +49,13 @@ cache-keys = [
     { file = "pyproject.toml" },
     { file = "Cargo.toml" },
     { file = "Cargo.lock" },
+    { file = "build.rs" },
     { file = "src/**/*.rs" },
     { file = "genome-treadle/Cargo.toml" },
     { file = "genome-treadle/src/**/*.rs" },
 ]
 
 [tool.maturin]
-features = ["pyo3/extension-module"]
 manifest-path = "./Cargo.toml"
 python-source = "./"
 module-name = "treadle._treadle"
