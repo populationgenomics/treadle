@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Liftover of genomic coordinates through UCSC chain files"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 keywords = ["liftover", "genomics", "chain", "assembly", "bioinformatics"]
 classifiers = [
     "Programming Language :: Rust",
@@ -35,7 +35,11 @@ oracle = [
     "liftover>=1.4.1",
 ]
 
+# Supply-chain age gate, as in hgvs-weaver: never resolve a release younger than 7 days. Declared in the repo,
+# not only in a global uv config, so CI and contributors inherit the same resolution and `--locked` holds
+# off-machine. Relative, not a fixed date: the intent is an ongoing "nothing younger than 7 days".
 [tool.uv]
+exclude-newer = "7 days"
 # uv rebuilds the project only when a cache key changes, and by default that is
 # pyproject.toml alone, so an edit to the Rust left `uv sync` serving a stale
 # extension. Any source the extension is built from is a key.
@@ -56,7 +60,7 @@ module-name = "treadle._treadle"
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py311"
 indent-width = 4
 
 [tool.ruff.lint]
@@ -70,12 +74,12 @@ known-first-party = ["treadle"]
 "treadle/_treadle.pyi" = ["ANN401", "A002", "PYI021"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 explicit_package_bases = true
 ignore_missing_imports = true
 
 [tool.cibuildwheel]
-build = "cp310-* cp311-* cp312-* cp313-*"
+build = "cp311-* cp312-* cp313-*"
 skip = "*-musllinux*"
 # maturin invokes cargo inside cibuildwheel, so --locked has to reach it
 # through the build environment; without it the wheel is built from a freshly
